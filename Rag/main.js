@@ -1,16 +1,15 @@
-
 import dotenv from "dotenv";
 dotenv.config();
-import {PDFParse} from "pdf-parse";
+import { PDFParse } from "pdf-parse";
 import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
 import {
   ChatGoogleGenerativeAI,
   GoogleGenerativeAIEmbeddings,
 } from "@langchain/google-genai";
-import { Pinecone } from '@pinecone-database/pinecone';
+import { Pinecone } from "@pinecone-database/pinecone";
 import fs from "fs";
 
-const pc = new Pinecone({apiKey: process.env.PINECONE_API_KEY}); // reads PINECONE_API_KEY
+const pc = new Pinecone({ apiKey: process.env.PINECONE_API_KEY }); // reads PINECONE_API_KEY
 const index = pc.index("rag-gemini");
 
 // let dataBuffer = fs.readFileSync("./Tejas_and_Ritika_Love_Story.pdf");
@@ -23,7 +22,7 @@ const index = pc.index("rag-gemini");
 
 const embeddings = new GoogleGenerativeAIEmbeddings({
   apiKey: process.env.GOOGLE_API_KEY,
-  model: "gemini-embedding-001",    // AI Studio / docs mein current naam check karo
+  model: "gemini-embedding-001", // AI Studio / docs mein current naam check karo
 });
 
 // console.log(data);
@@ -59,11 +58,13 @@ const embeddings = new GoogleGenerativeAIEmbeddings({
 
 //* hamara data upload ho gaya hai, ab aap index mein search kar sakte ho.isliye code comment out kar diya hai.
 
-const quaeryEmbedding = await embeddings.embedQuery("tell me about chai conversation").then(async (queryEmbedding) => {
-  const queryResponse = await index.query({
-    vector: queryEmbedding,
-    topK: 3,
-    includeMetadata: true,
+const quaeryEmbedding = await embeddings
+  .embedQuery("tell me about chai conversation")
+  .then(async (queryEmbedding) => {
+    const queryResponse = await index.query({
+      vector: queryEmbedding,
+      topK: 3,
+      includeMetadata: true,
+    });
+    console.log(JSON.stringify(queryResponse));
   });
-  console.log(JSON.stringify(queryResponse));
-});
